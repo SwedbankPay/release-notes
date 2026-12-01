@@ -16,7 +16,7 @@ This repository is public and the site is read by customers. Everything you comm
 - Never include Jira keys, links, pull request numbers, GitHub usernames or internal system names. The validation rejects the first four.
 - `date` is the day the release reached production, and `version` is the released version of the product.
 - `id` is `<product-slug>-<version with dashes>-<short-slug>`, for example `mp-3-1-7-transaction-summary`, and must be unique.
-- `tags`: `NEW` for new capabilities, `IMPROVEMENT` for changes to existing ones, `FIX` for corrected behaviour.
+- `tags`: `NEW` for new capabilities, `IMPROVEMENT` for changes to existing ones, `FIX` for corrected behaviour, `ACTION REQUIRED` when the customer has to do something, and `DEPRECATION` when something is being removed.
 - Use `details` only when the summary is not enough. It is shown under "Read more".
 
 ## New products, categories and tags
