@@ -6,7 +6,9 @@ const props = defineProps({
 const badgeClass = {
   NEW: "badge-green-light",
   IMPROVEMENT: "badge-blue-light",
-  FIX: "badge-orange-light"
+  FIX: "badge-orange-light",
+  "ACTION REQUIRED": "badge-red-light",
+  DEPRECATION: "badge-yellow-light"
 };
 </script>
 

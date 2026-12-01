@@ -53,7 +53,7 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "enum": ["NEW", "IMPROVEMENT", "FIX"] }
+          "items": { "enum": ["NEW", "IMPROVEMENT", "FIX", "ACTION REQUIRED", "DEPRECATION"] }
         },
         "title": {
           "description": "Short, customer-friendly title.",
