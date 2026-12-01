@@ -1,0 +1,32 @@
+name: Check GitHub Models
+
+# Manual check that GitHub Models works for this repository. Sends only a fixed test prompt, no repository content.
+on: workflow_dispatch
+
+permissions:
+  contents: none
+  models: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call GitHub Models
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          body=$(jq -n '{model: "openai/gpt-4.1-mini", max_tokens: 5, messages: [{role: "user", content: "Reply with the single word: pong"}]}')
+          status=$(curl -sS -o response.json -w '%{http_code}' \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -H "Content-Type: application/json" \
+            -d "$body")
+          echo "HTTP status: $status"
+          if [ "$status" != "200" ]; then
+            echo "GitHub Models is not available for this repository. Response:"
+            cat response.json
+            exit 1
+          fi
+          echo "Model replied: $(jq -r '.choices[0].message.content' response.json)"
