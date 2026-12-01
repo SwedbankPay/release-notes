@@ -1,0 +1,189 @@
+:root {
+  --page-content-width: 1160px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: #fff;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  background: #fff;
+  padding: 0.5rem 1rem;
+}
+
+.site-header {
+  width: min(calc(100% - 64px), 1440px);
+  min-height: 84px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-label,
+.eyebrow,
+.release-date,
+.update-count {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.intro {
+  padding: 96px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--bg-orange);
+}
+
+.intro h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(3rem, 8vw, 6rem);
+  letter-spacing: -0.02em;
+}
+
+.title-accent {
+  color: var(--brand-orange);
+}
+
+.intro-copy {
+  max-width: 640px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  line-height: 1.6;
+}
+
+.updates-section {
+  width: min(calc(100% - 64px), var(--page-content-width));
+  margin: 0 auto;
+  padding: 72px 0 120px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--brand-secondary);
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.5rem 0;
+}
+
+.toolbar .form-group {
+  margin: 0;
+}
+
+.release {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2rem;
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--border-color, #e5e1e0);
+}
+
+.release-meta {
+  position: sticky;
+  top: 1.5rem;
+  align-self: start;
+}
+
+.release-meta h3 {
+  margin: 0.25rem 0 0;
+}
+
+.release-notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2rem;
+}
+
+.note-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.note h4 {
+  margin: 0 0 0.5rem;
+}
+
+.note p {
+  margin: 0;
+  max-width: 68ch;
+}
+
+.note details {
+  margin-top: 0.75rem;
+}
+
+.note summary {
+  cursor: pointer;
+  color: var(--brand-secondary);
+  font-weight: 500;
+}
+
+.empty-state {
+  padding: 3rem 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.site-footer {
+  padding: 2.5rem 0;
+  text-align: center;
+  background: var(--bg-grey, #f9f8f9);
+  color: var(--text-muted);
+}
+
+.site-footer a {
+  margin: 0 0.75rem;
+}
+
+@media (max-width: 767px) {
+  .release {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .release-meta {
+    position: static;
+  }
+
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .intro {
+    padding: 64px 24px;
+  }
+}
