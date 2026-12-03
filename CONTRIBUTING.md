@@ -33,13 +33,75 @@ Release notes are added by hand after a product's release has reached production
 
 **With help from the editor:** press `.` on the repository page (or open it in VS Code) to edit with suggestions and checks. The feed refers to its schema, so the editor lists the allowed categories and tags, and marks mistakes while you type.
 
+## Field reference
+
+A feed file has a `product` and a list of `releases`. Everything below is checked by the schema in [`schema/release-notes.schema.json`](schema/release-notes.schema.json), and the editor shows the same descriptions when you pick a value.
+
+### Release
+
+| Field | Required | Allowed values |
+|---|---|---|
+| `version` | Yes | Three numbers separated by dots, for example `3.2.0`. A version can only appear once |
+| `date` | Yes | The day the release reached production, as `YYYY-MM-DD`, for example `2026-12-02` |
+| `technical` | No | `true` or `false`. `true` adds the generic "Technical improvements" entry. `false` or leaving it out adds nothing |
+| `entries` | No | A list of entries. A release needs at least one entry, or `"technical": true` |
+
+### Entry
+
+| Field | Required | Allowed values |
+|---|---|---|
+| `category` | Yes | Exactly one of the categories below |
+| `tags` | Yes | One or more of the tags below, without duplicates |
+| `title` | Yes | 5 to 90 characters. Must be different from the other titles in the release |
+| `summary` | Yes | 10 to 280 characters |
+| `details` | No | 10 to 1200 characters. Shown under "Read more" |
+
+Other fields are not allowed. Ids are generated from the product, the version and the title.
+
+### Categories
+
+| Category | Use it for |
+|---|---|
+| `Transactions` | Transactions, payments and their detail pages |
+| `Reports` | Reports, reconciliations and settlements |
+| `Statistics` | Statistics and dashboards |
+| `Terminals` | Terminals and terminal management |
+| `Stores` | Stores, store setup and payment methods |
+| `Activation` | Activation and onboarding of new customers |
+| `Users and contact` | Users, access, contact and support pages |
+| `General` | Anything else, such as general improvements across the product |
+
+"Technical improvements" is also shown as a category on the page, but it is added by `"technical": true` and cannot be chosen for an entry.
+
+### Tags
+
+| Tag | Use it when |
+|---|---|
+| `NEW` | A new capability |
+| `IMPROVEMENT` | A change to something that already existed |
+| `FIX` | A corrected error |
+| `ACTION REQUIRED` | The customer has to do something |
+| `DEPRECATION` | Something is being removed |
+
+### Text rules
+
+`title`, `summary` and `details` are rejected if they contain:
+
+- a Jira key such as `BS-1234` (in any case)
+- a link or domain name, such as `https://…`, `www.…` or a name ending in `.com`, `.net`, `.org`, `.io`, `.se`, `.no`, `.dk`, `.fi`, `.local` or `.internal`
+- a pull request number such as `#123` or `PR 123`
+- a username or e-mail address (anything with `@` before a character)
+- a long string without spaces (24 characters or more) that looks like a token
+
+Ordinary customer text passes. A few normal terms can match, such as a product code like `ISO-20022`, which looks like a Jira key. Reword them if the check complains.
+
 ## Writing an entry
 
 - One entry per customer-visible change, in English, written for the customer. Start from what the customer can now do, not what was built.
 - Only releases with a customer or commercial impact need entries of their own. Everything customers do not see (dependency updates, refactoring, tests, mock data, internal tooling) is covered by `"technical": true`, which adds one generic entry per release with fixed wording. It never names packages, versions, vulnerabilities or what a security update fixed, so do not write such an entry by hand.
 - Never include Jira keys, links or host names, pull request numbers, GitHub usernames, e-mail addresses or internal system names. The validation rejects all of these except internal system names.
 - `date` is the day the release reached production, and `version` is the released version of the product, written as `3.2.0`. A version can only appear once.
-- `tags`: `NEW` for new capabilities, `IMPROVEMENT` for changes to existing ones, `FIX` for corrected behaviour, `ACTION REQUIRED` when the customer has to do something, and `DEPRECATION` when something is being removed.
+- `category` and `tags` are chosen from the lists in the field reference above. Pick the one tag that fits best; use two only when a change is really both, such as `NEW` and `ACTION REQUIRED`.
 - Use `details` only when the summary is not enough. It is shown under "Read more".
 - Titles must be different within a release. The site gives each entry an id from the product, the version and the title, so there is nothing to invent.
 
