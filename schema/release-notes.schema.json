@@ -64,14 +64,42 @@
       "properties": {
         "category": {
           "description": "The area of the product.",
-          "enum": ["Transactions", "Reports", "Statistics", "Terminals", "Stores", "Activation", "Users and contact", "General"]
+          "enum": [
+            "Transactions",
+            "Reports",
+            "Statistics",
+            "Terminals",
+            "Stores",
+            "Activation",
+            "Users and contact",
+            "General"
+          ],
+          "enumDescriptions": [
+            "Transactions, payments and their detail pages.",
+            "Reports, reconciliations and settlements.",
+            "Statistics and dashboards.",
+            "Terminals and terminal management.",
+            "Stores, store setup and payment methods.",
+            "Activation and onboarding of new customers.",
+            "Users, access, contact and support pages.",
+            "Anything else, such as general improvements across the product."
+          ]
         },
         "tags": {
           "description": "The kind of change.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "enum": ["NEW", "IMPROVEMENT", "FIX", "ACTION REQUIRED", "DEPRECATION"] }
+          "items": {
+            "enum": ["NEW", "IMPROVEMENT", "FIX", "ACTION REQUIRED", "DEPRECATION"],
+            "enumDescriptions": [
+              "A new capability.",
+              "A change to something that already existed.",
+              "A corrected error.",
+              "The customer has to do something.",
+              "Something is being removed."
+            ]
+          }
         },
         "title": {
           "description": "Short, customer-friendly title.",

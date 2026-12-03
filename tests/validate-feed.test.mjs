@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readFeeds } from "../lib/read-feeds.js";
 import { validateFeed, validateFeeds } from "../lib/validate-feed.js";
+
+const schema = JSON.parse(readFileSync(new URL("../schema/release-notes.schema.json", import.meta.url), "utf8"));
+const entryProperties = schema.definitions.entry.properties;
+
+test("every category and tag has a description for the editor, and CONTRIBUTING.md lists it", () => {
+  const contributing = readFileSync(new URL("../CONTRIBUTING.md", import.meta.url), "utf8");
+  for (const field of [entryProperties.category, entryProperties.tags.items]) {
+    assert.equal(field.enumDescriptions.length, field.enum.length);
+    for (const value of field.enum)
+      assert.ok(contributing.includes(`\`${value}\``), `${value} is not in CONTRIBUTING.md`);
+  }
+});
 
 const entry = (overrides = {}) => ({
   category: "Transactions",
