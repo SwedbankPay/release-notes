@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nuxt dev --port=4300",
     "validate": "node scripts/validate-feed.mjs",
+    "release": "node scripts/add-release.mjs",
     "build": "npm run validate && nuxt build",
     "generate": "npm run validate && nuxt generate",
     "preview": "nuxt preview",

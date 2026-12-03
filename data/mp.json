@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/release-notes.schema.json",
+  "product": "Merchant Portal",
+  "releases": [
+    {
+      "version": "3.1.10",
+      "date": "2026-12-01",
+      "technical": true,
+      "entries": [
+        {
+          "category": "Reports",
+          "tags": ["IMPROVEMENT"],
+          "title": "Clearer daily reconciliations",
+          "summary": "Daily reconciliations now show the store name in the list and on the details page, so it is easier to see which store each one belongs to. The status and batch filters have been removed from the list."
+        },
+        {
+          "category": "Stores",
+          "tags": ["IMPROVEMENT"],
+          "title": "Sort stores and members",
+          "summary": "You can now sort the stores and members on company and group pages, which makes long lists easier to browse."
+        },
+        {
+          "category": "Users and contact",
+          "tags": ["IMPROVEMENT"],
+          "title": "Updated support opening hours",
+          "summary": "The opening hours shown on the contact us page have been updated."
+        }
+      ]
+    },
+    {
+      "version": "3.1.9",
+      "date": "2026-11-24",
+      "technical": true,
+      "entries": [
+        {
+          "category": "Terminals",
+          "tags": ["IMPROVEMENT"],
+          "title": "Filter terminals by store",
+          "summary": "Narrow the terminal list down to one store to find the terminals you are looking for faster."
+        },
+        {
+          "category": "Transactions",
+          "tags": ["IMPROVEMENT"],
+          "title": "Product information on payments",
+          "summary": "Payment details now include a section showing the products that were part of the payment."
+        },
+        {
+          "category": "Stores",
+          "tags": ["IMPROVEMENT"],
+          "title": "Payment methods tailored to Baltic stores",
+          "summary": "Store setup for stores in Estonia, Latvia and Lithuania now shows the payment methods available there, such as Card, BankLink and Paywerk BNPL."
+        }
+      ]
+    },
+    {
+      "version": "3.1.8",
+      "date": "2026-11-18",
+      "technical": true
+    },
+    {
+      "version": "3.1.7",
+      "date": "2026-11-17",
+      "technical": true,
+      "entries": [
+        {
+          "category": "Statistics",
+          "tags": ["NEW"],
+          "title": "Statistics dashboards",
+          "summary": "Follow your purchases in dashboards with key figures and charts, and pick the period you need from preset date ranges."
+        },
+        {
+          "category": "Statistics",
+          "tags": ["NEW"],
+          "title": "Export your purchase statistics",
+          "summary": "Export the statistics from your purchases dashboard to a file you can save or share."
+        },
+        {
+          "category": "Transactions",
+          "tags": ["NEW"],
+          "title": "Transaction summary",
+          "summary": "Get a summary of your transactions, including tips and amounts in more than one currency."
+        },
+        {
+          "category": "Transactions",
+          "tags": ["IMPROVEMENT"],
+          "title": "Klarna logo on payments",
+          "summary": "Klarna payments are now shown with the Klarna logo wherever payments are listed, so they are easy to recognise."
+        },
+        {
+          "category": "Stores",
+          "tags": ["NEW"],
+          "title": "Set up BankLink and Paywerk BNPL",
+          "summary": "BankLink and Paywerk BNPL can now be configured as payment methods when you set up a store."
+        }
+      ]
+    },
+    {
+      "version": "3.1.6",
+      "date": "2026-11-03",
+      "technical": true
+    },
+    {
+      "version": "3.1.5",
+      "date": "2026-10-30",
+      "technical": true,
+      "entries": [
+        {
+          "category": "Users and contact",
+          "tags": ["NEW"],
+          "title": "New contact us page",
+          "summary": "Contact support directly from the new contact us page, which replaces the old help request form."
+        },
+        {
+          "category": "General",
+          "tags": ["IMPROVEMENT"],
+          "title": "Faster loading",
+          "summary": "The portal now loads faster, and the loading screen is clearer while you wait."
+        },
+        {
+          "category": "Activation",
+          "tags": ["IMPROVEMENT"],
+          "title": "Data privacy links for your country",
+          "summary": "During activation you now get data privacy information for your country, and your language choice is kept throughout the process."
+        }
+      ]
+    },
+    {
+      "version": "3.1.4",
+      "date": "2026-10-26",
+      "technical": true,
+      "entries": [
+        {
+          "category": "General",
+          "tags": ["NEW"],
+          "title": "Danish Betalingsservice campaign",
+          "summary": "Danish customers who qualify now see a Betalingsservice campaign on the home page."
+        }
+      ]
+    },
+    {
+      "version": "3.1.3",
+      "date": "2026-10-21",
+      "technical": true,
+      "entries": [
+        {
+          "category": "Transactions",
+          "tags": ["FIX"],
+          "title": "Fixed archived in-store transactions",
+          "summary": "Opening an archived in-store transaction no longer makes the page hang."
+        }
+      ]
+    },
+    {
+      "version": "3.1.2",
+      "date": "2026-10-21",
+      "entries": [
+        {
+          "category": "Transactions",
+          "tags": ["FIX"],
+          "title": "Correct time zone in transaction search",
+          "summary": "Transaction search now uses the correct time zone, so the transactions you find match the period you selected."
+        },
+        {
+          "category": "Terminals",
+          "tags": ["NEW"],
+          "title": "Terminal overview",
+          "summary": "See the connection status, software and configuration of your terminals."
+        }
+      ]
+    },
+    {
+      "version": "3.1.1",
+      "date": "2026-10-19",
+      "technical": true
+    },
+    {
+      "version": "3.1.0",
+      "date": "2026-10-19",
+      "entries": [
+        {
+          "category": "Activation",
+          "tags": ["IMPROVEMENT"],
+          "title": "Country sites and data protection link in activation",
+          "summary": "Activation now links to Swedbank Pay in Sweden, Norway, Denmark and Finland, and points to data protection information."
+        }
+      ]
+    }
+  ]
+}

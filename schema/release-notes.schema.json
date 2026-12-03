@@ -1,55 +1,73 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://release-notes.swedbankpay.com/schema/release-notes.schema.json",
-  "title": "Release notes feed",
-  "description": "Public feed of customer-visible releases. Everything in an entry is published openly: never include Jira keys, links, pull request numbers or GitHub usernames.",
-  "type": "array",
-  "items": { "$ref": "#/definitions/entry" },
+  "title": "Release notes feed for one product",
+  "description": "Public feed of customer-visible releases for one product. Everything in it is published openly: never include Jira keys, links or host names, pull request numbers, GitHub usernames, e-mail addresses or token-like strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product", "releases"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "product": {
+      "description": "Product or service the releases belong to. Add new products here when another repository starts publishing.",
+      "enum": ["Merchant Portal"]
+    },
+    "releases": {
+      "description": "Newest first. The site sorts them anyway.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/release" }
+    }
+  },
   "definitions": {
     "publicText": {
       "type": "string",
       "not": {
-        "pattern": "\\b[A-Z][A-Z0-9]+-\\d+\\b|https?://|www\\.|github\\.com|(^|\\s)@[A-Za-z0-9]|(^|\\s)#\\d+"
+        "anyOf": [
+          { "pattern": "\\b[A-Za-z][A-Za-z0-9]+[-\\u2010-\\u2015\\u2212]\\d+\\b" },
+          { "pattern": "#\\d+|\\b[Pp][Rr] ?\\d+\\b" },
+          { "pattern": "@\\w" },
+          { "pattern": "https?:|www\\.|\\b[\\w-]+(\\.[\\w-]+)*\\.(com|net|org|io|se|no|dk|fi|local|internal)\\b" },
+          { "pattern": "[A-Za-z0-9+/=_-]{24,}" }
+        ]
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "date"],
+      "properties": {
+        "version": {
+          "description": "Released version of the product, for example 3.2.0.",
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "date": {
+          "description": "The day the release reached production, YYYY-MM-DD.",
+          "type": "string",
+          "format": "date"
+        },
+        "technical": {
+          "description": "true adds the generic \"Technical improvements\" entry, for everything in the release that customers do not see.",
+          "type": "boolean"
+        },
+        "entries": {
+          "description": "One entry per customer-visible change.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/entry" }
+        }
       }
     },
     "entry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "date", "product", "version", "category", "tags", "title", "summary"],
+      "required": ["category", "tags", "title", "summary"],
       "properties": {
-        "id": {
-          "description": "Unique, lowercase and hyphenated: <product-slug>-<version with dashes>-<short-slug>, e.g. mp-3-1-7-transaction-summary.",
-          "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "maxLength": 80
-        },
-        "date": {
-          "description": "Release date in production, YYYY-MM-DD.",
-          "type": "string",
-          "format": "date"
-        },
-        "product": {
-          "description": "Product or service the release belongs to. Add new products here when another repository starts publishing.",
-          "enum": ["Merchant Portal"]
-        },
-        "version": {
-          "description": "Released version of the product.",
-          "type": "string",
-          "pattern": "^\\d+\\.\\d+\\.\\d+$"
-        },
         "category": {
-          "enum": [
-            "Transactions",
-            "Reports",
-            "Statistics",
-            "Terminals",
-            "Stores",
-            "Activation",
-            "Users and contact",
-            "General"
-          ]
+          "description": "The area of the product.",
+          "enum": ["Transactions", "Reports", "Statistics", "Terminals", "Stores", "Activation", "Users and contact", "General"]
         },
         "tags": {
+          "description": "The kind of change.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,

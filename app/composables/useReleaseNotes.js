@@ -1,4 +1,16 @@
-import releaseNotes from "~~/data/release-notes.json";
+import { flattenFeed, TECHNICAL_CATEGORY } from "~~/lib/feed.js";
+
+// One feed per product in data/*.json. They are validated at build time, then flattened and merged here.
+const releaseNotes = Object.entries(import.meta.glob("~~/data/*.json", { eager: true, import: "default" })).flatMap(
+  ([path, feed]) =>
+    flattenFeed(
+      feed,
+      path
+        .split("/")
+        .pop()
+        .replace(/\.json$/, "")
+    )
+);
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -16,9 +28,16 @@ function compareVersions(a, b) {
   return pa.reduce((result, part, index) => result || part - pb[index], 0);
 }
 
-// Newest first, with the highest version first when releases share a date. The feed is validated at build time.
+const technicalLast = note => (note.category === TECHNICAL_CATEGORY ? 1 : 0);
+
+// Newest first, with the highest version first when releases share a date. Within a release, the umbrella entry for
+// technical improvements comes last. The feed is validated at build time.
 const sortedNotes = [...releaseNotes].sort(
-  (a, b) => b.date.localeCompare(a.date) || compareVersions(b.version, a.version) || a.id.localeCompare(b.id)
+  (a, b) =>
+    b.date.localeCompare(a.date) ||
+    compareVersions(b.version, a.version) ||
+    technicalLast(a) - technicalLast(b) ||
+    a.id.localeCompare(b.id)
 );
 
 export function useReleaseNotes() {
