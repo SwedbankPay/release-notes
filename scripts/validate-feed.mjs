@@ -1,18 +1,25 @@
-import { readFileSync } from "node:fs";
-import { validateFeed } from "../lib/validate-feed.js";
+import { readFeeds } from "../lib/read-feeds.js";
+import { flattenFeed } from "../lib/feed.js";
+import { validateFeeds } from "../lib/validate-feed.js";
 
-const path = new URL("../data/release-notes.json", import.meta.url);
-let feed;
+let files;
 try {
-  feed = JSON.parse(readFileSync(path, "utf8"));
+  files = readFeeds();
 } catch (error) {
-  console.error(`Could not read data/release-notes.json: ${error.message}`);
+  console.error(error.message);
   process.exit(1);
 }
 
-const errors = validateFeed(feed);
-if (errors.length > 0) {
-  console.error(`data/release-notes.json is invalid:\n${errors.map(e => `  - ${e}`).join("\n")}`);
+if (files.length === 0) {
+  console.error("No feeds found in data/.");
   process.exit(1);
 }
-console.log(`data/release-notes.json is valid (${feed.length} entries).`);
+
+const errors = validateFeeds(files);
+if (errors.length > 0) {
+  console.error(`The feeds in data/ are invalid:\n${errors.map(e => `  - ${e}`).join("\n")}`);
+  process.exit(1);
+}
+const releases = files.reduce((sum, { feed }) => sum + feed.releases.length, 0);
+const entries = files.reduce((sum, { name, feed }) => sum + flattenFeed(feed, name.replace(/\.json$/, "")).length, 0);
+console.log(`${files.length} feed(s) in data/ are valid (${releases} releases, ${entries} entries).`);
