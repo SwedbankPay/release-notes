@@ -2,6 +2,37 @@
   "$schema": "../schema/release-notes.schema.json",
   "product": "Merchant Portal",
   "releases": [
+{
+  "version": "3.1.11",
+  "date": "2026-12-02",
+  "technical": true,
+  "entries": [
+    {
+      "category": "Stores",
+      "tags": [
+        "IMPROVEMENT"
+      ],
+      "title": "Improved test store filtering",
+      "summary": "Test stores in production are now filtered using external integration values, making it easier to identify and manage the correct stores."
+    },
+    {
+      "category": "Terminals",
+      "tags": [
+        "IMPROVEMENT"
+      ],
+      "title": "More filtering options in Omni terminals",
+      "summary": "The Omni terminals view now supports company and additional filters based on available metadata, making it easier to find and manage terminals."
+    },
+    {
+      "category": "Statistics",
+      "tags": [
+        "NEW"
+      ],
+      "title": "Analytics for corporations, companies and stores",
+      "summary": "You can now view analytics for corporations, companies and stores, with comparison capabilities to help you understand performance across different levels."
+    }
+  ]
+},
     {
       "version": "3.1.10",
       "date": "2026-12-01",
