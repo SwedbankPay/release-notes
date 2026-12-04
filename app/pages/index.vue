@@ -1,11 +1,14 @@
 <script setup>
-const { categories, products, filter, groupByRelease } = useReleaseNotes();
+const { categories, products, environments, filter, groupByRelease } = useReleaseNotes();
 
 const query = ref("");
 const category = ref("all");
 const product = ref("all");
+const environment = ref("production");
 
-const filtered = computed(() => filter({ query: query.value, category: category.value, product: product.value }));
+const filtered = computed(() =>
+  filter({ query: query.value, category: category.value, product: product.value, environment: environment.value })
+);
 const releases = computed(() => groupByRelease(filtered.value));
 const countLabel = computed(() => `${filtered.value.length} ${filtered.value.length === 1 ? "update" : "updates"}`);
 </script>
@@ -47,13 +50,28 @@ const countLabel = computed(() => `${filtered.value.length} ${filtered.value.len
             <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
           </select>
         </div>
+        <div v-if="environments.length > 1" class="form-group">
+          <label for="environment-filter" class="sr-only">Filter by environment</label>
+          <select id="environment-filter" v-model="environment" class="form-control">
+            <option value="production">Production</option>
+            <option value="stage">Stage (in testing)</option>
+            <option value="all">All environments</option>
+          </select>
+        </div>
       </div>
+
+      <p v-if="environment !== 'production'" class="mb-0">
+        Releases marked STAGE are being tested and are not yet available to customers.
+      </p>
 
       <article v-for="release in releases" :key="release.key" class="release">
         <header class="release-meta">
           <p class="release-date mb-0">{{ formatReleaseDate(release.date) }}</p>
           <h3>{{ release.product }}</h3>
           <p class="mb-0">Version {{ release.version }}</p>
+          <p v-if="release.environment === 'stage'" class="mt-2 mb-0">
+            <span class="badge badge-gray-light">STAGE</span>
+          </p>
         </header>
         <ul class="release-notes-list">
           <ReleaseNoteCard v-for="note in release.notes" :key="note.id" :note="note" />

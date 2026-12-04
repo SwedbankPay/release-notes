@@ -26,10 +26,12 @@ Release notes are added by hand after a product's release has reached production
    ```
 
    `technical: true` adds the generic "Technical improvements" entry for everything customers do not see. Remove the line if the release had no such changes. Write one item in `entries` for each customer-visible change.
+
+   If the release is only in stage so far, add `"environment": "stage"` (or run `npm run release -- mp 3.2.0 2026-12-02 stage`). When it reaches production, remove the line (or set it to `"production"`) and change `date` to the production date.
 3. Run `npm run validate` and `npm test` if you work locally. The pull request check runs them anyway.
 4. Open a pull request. It is checked automatically, and the check says exactly what is wrong, and where, if the JSON or the text is not valid. A code owner reads the wording and approves. Merging to `main` publishes the site.
 
-**In the browser:** open `data/mp.json` on GitHub, choose the pencil, change the file and commit to a new branch, then open the pull request. Mind the commas between items and the quotation marks around text. To change an existing pull request, open it, choose **Files changed**, and edit the file on its branch. Change only the text inside the quotation marks.
+**In the browser:** open `data/mp.json` on GitHub, choose the pencil, change the file and commit to a new branch, then open the pull request. Mind the commas between items and the quotation marks around text. If the JSON is broken (a missing or extra comma, a missing `]` or `}`, curly quotes), the check fails and shows the line and what to fix, also next to the line under **Files changed**. To change an existing pull request, open it, choose **Files changed**, and edit the file on its branch. Change only the text inside the quotation marks.
 
 **With help from the editor:** press `.` on the repository page (or open it in VS Code) to edit with suggestions and checks. The feed refers to its schema, so the editor lists the allowed categories and tags, and marks mistakes while you type.
 
@@ -42,9 +44,19 @@ A feed file has a `product` and a list of `releases`. Everything below is checke
 | Field | Required | Allowed values |
 |---|---|---|
 | `version` | Yes | Three numbers separated by dots, for example `3.2.0`. A version can only appear once |
-| `date` | Yes | The day the release reached production, as `YYYY-MM-DD`, for example `2026-12-02` |
+| `date` | Yes | The day the release reached its environment, as `YYYY-MM-DD`, for example `2026-12-02` |
+| `environment` | No | One of the environments below. Leaving it out means `production` |
 | `technical` | No | `true` or `false`. `true` adds the generic "Technical improvements" entry. `false` or leaving it out adds nothing |
 | `entries` | No | A list of entries. A release needs at least one entry, or `"technical": true` |
+
+### Environments
+
+| Environment | Use it when |
+|---|---|
+| `production` | The release is in production and available to customers. The default when the field is left out |
+| `stage` | The release is only in stage, being tested. Change it to production, or remove the line, and update the date when it goes live |
+
+The page shows production releases by default. Stage releases are shown with a `STAGE` badge when "Stage" or "All environments" is chosen in the environment filter, so the page can also be used internally to see what is where. The feeds are public, so stage releases follow the same text rules.
 
 ### Entry
 
@@ -82,6 +94,7 @@ Other fields are not allowed. Ids are generated from the product, the version an
 | `FIX` | A corrected error |
 | `ACTION REQUIRED` | The customer has to do something |
 | `DEPRECATION` | Something is being removed |
+| `EXPERIMENTAL` | An early version that may change, and may not be available to all customers yet |
 
 ### Text rules
 
@@ -100,7 +113,7 @@ Ordinary customer text passes. A few normal terms can match, such as a product c
 - One entry per customer-visible change, in English, written for the customer. Start from what the customer can now do, not what was built.
 - Only releases with a customer or commercial impact need entries of their own. Everything customers do not see (dependency updates, refactoring, tests, mock data, internal tooling) is covered by `"technical": true`, which adds one generic entry per release with fixed wording. It never names packages, versions, vulnerabilities or what a security update fixed, so do not write such an entry by hand.
 - Never include Jira keys, links or host names, pull request numbers, GitHub usernames, e-mail addresses or internal system names. The validation rejects all of these except internal system names.
-- `date` is the day the release reached production, and `version` is the released version of the product, written as `3.2.0`. A version can only appear once.
+- `date` is the day the release reached its environment (production, or stage while `"environment": "stage"`), and `version` is the released version of the product, written as `3.2.0`. A version can only appear once.
 - `category` and `tags` are chosen from the lists in the field reference above. Pick the one tag that fits best; use two only when a change is really both, such as `NEW` and `ACTION REQUIRED`.
 - Use `details` only when the summary is not enough. It is shown under "Read more".
 - Titles must be different within a release. The site gives each entry an id from the product, the version and the title, so there is nothing to invent.

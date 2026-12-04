@@ -44,10 +44,13 @@ export function useReleaseNotes() {
   const notes = sortedNotes;
   const categories = [...new Set(notes.map(note => note.category))].sort();
   const products = [...new Set(notes.map(note => note.product))].sort();
+  const environments = [...new Set(notes.map(note => note.environment))].sort();
 
-  function filter({ query = "", category = "all", product = "all" } = {}) {
+  // The page shows production by default; stage releases are for internal use and shown on request.
+  function filter({ query = "", category = "all", product = "all", environment = "production" } = {}) {
     const needle = query.trim().toLocaleLowerCase();
     return notes.filter(note => {
+      if (environment !== "all" && note.environment !== environment) return false;
       if (category !== "all" && note.category !== category) return false;
       if (product !== "all" && note.product !== product) return false;
       if (!needle) return true;
@@ -65,12 +68,19 @@ export function useReleaseNotes() {
     for (const note of list) {
       const key = `${note.product}|${note.version}`;
       if (!releases.has(key)) {
-        releases.set(key, { key, product: note.product, version: note.version, date: note.date, notes: [] });
+        releases.set(key, {
+          key,
+          product: note.product,
+          version: note.version,
+          date: note.date,
+          environment: note.environment,
+          notes: []
+        });
       }
       releases.get(key).notes.push(note);
     }
     return [...releases.values()];
   }
 
-  return { notes, categories, products, filter, groupByRelease };
+  return { notes, categories, products, environments, filter, groupByRelease };
 }

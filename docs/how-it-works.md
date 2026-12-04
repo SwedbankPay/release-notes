@@ -9,7 +9,7 @@ The public page <https://swedbankpay.github.io/release-notes/> shows what has be
 | The site | `app/` (Nuxt 4, client-side, `@swedbankpay/design-guide`) | Shows the entries with search and filters, grouped per release |
 | The feeds | `data/<product-slug>.json` | One file per product, the only content source |
 | The schema | `schema/release-notes.schema.json` | Allowed products, categories and tags, and the filter that rejects text that must not be public |
-| The validation | `lib/validate-feed.js`, `npm run validate` | Checks all feeds against the schema; runs on every pull request and before every build |
+| The validation | `lib/validate-feed.js`, `lib/json-error.js`, `npm run validate` | Checks that every feed is valid JSON (with the line and a hint if not) and matches the schema; runs on every pull request and before every build |
 | The helper | `npm run release` | Adds an empty release (with the generic technical entry on) at the top of a feed |
 | Build and deploy | `.github/workflows/pull-request.yml`, `deploy.yml` | Validate and build on pull requests; publish to GitHub Pages on merge to `main` |
 
@@ -24,12 +24,13 @@ Nothing is published without a person approving the text, because the page is pu
 
 ## The data model
 
-A feed is one file per product: a `product` name and a list of `releases`. A release has a `version`, a `date`, an optional `technical` flag and a list of `entries`, and an entry has `category`, `tags`, `title`, `summary` and optionally `details`. See [CONTRIBUTING.md](../CONTRIBUTING.md) for the rules.
+A feed is one file per product: a `product` name and a list of `releases`. A release has a `version`, a `date`, an optional `environment`, an optional `technical` flag and a list of `entries`, and an entry has `category`, `tags`, `title`, `summary` and optionally `details`. See [CONTRIBUTING.md](../CONTRIBUTING.md) for the rules.
 
 - **One feed per product.** New releases are added at the top of the file, so a single shared file would make pull requests from different products conflict. With one file per product they never do. The site merges the files at build time.
 - **Grouped by release.** The version and date are written once per release, not for every entry, and the entries only carry what is specific to them. The site turns each release into entries with a generated id (`<slug>-<version>-<title>`, where the slug is the file name), so nobody invents ids. This keeps what people write short, and it suits adding a whole release automatically later.
-- **`version`** and **`date`** say which release and when (the day it was published). The site groups entries per product and version and sorts by date, then version.
-- **`category`** is the area of the product, and **`tags`** is the kind of change (`NEW`, `IMPROVEMENT`, `FIX`, `ACTION REQUIRED`, `DEPRECATION`). The category list is shared by all products and grows with a pull request when a product needs a new one. It can be made per product later.
+- **`version`** and **`date`** say which release and when (the day it reached its environment). The site groups entries per product and version and sorts by date, then version.
+- **`environment`** is `production` (the default) or `stage`. It lets the page be used internally to see what is in stage and what is in production. The page shows production by default, and stage releases, with a `STAGE` badge, only when chosen in the environment filter. When a stage release goes live, the field is removed and the date updated, so the release keeps its entries and ids.
+- **`category`** is the area of the product, and **`tags`** is the kind of change (`NEW`, `IMPROVEMENT`, `FIX`, `ACTION REQUIRED`, `DEPRECATION`, `EXPERIMENTAL`). The category list is shared by all products and grows with a pull request when a product needs a new one. It can be made per product later.
 - **`technical: true`** adds an umbrella entry "Technical improvements" for everything customers do not see, with fixed generic wording that never names packages, versions or what a security update fixed. It means every release shows up on the page, even if it only had internal changes.
 - **The editor knows the format.** Each feed refers to the schema, so VS Code and github.dev (press `.` on the repository page) suggest categories and tags and mark mistakes while typing.
 

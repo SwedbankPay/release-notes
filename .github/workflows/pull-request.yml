@@ -20,6 +20,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Validate feeds
+        run: npm run validate
+
       - name: Lint
         run: npm run lint
 

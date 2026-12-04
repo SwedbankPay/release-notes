@@ -8,7 +8,8 @@ const badgeClass = {
   IMPROVEMENT: "badge-blue-light",
   FIX: "badge-orange-light",
   "ACTION REQUIRED": "badge-red-light",
-  DEPRECATION: "badge-yellow-light"
+  DEPRECATION: "badge-yellow-light",
+  EXPERIMENTAL: "badge-turqouise-light"
 };
 </script>
 
