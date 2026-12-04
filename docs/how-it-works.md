@@ -11,6 +11,7 @@ The public page <https://swedbankpay.github.io/release-notes/> shows what has be
 | The schema | `schema/release-notes.schema.json` | Allowed products, categories and tags, and the filter that rejects text that must not be public |
 | The validation | `lib/validate-feed.js`, `lib/json-error.js`, `npm run validate` | Checks that every feed is valid JSON (with the line and a hint if not) and matches the schema; runs on every pull request and before every build |
 | The helper | `npm run release` | Adds an empty release (with the generic technical entry on) at the top of a feed |
+| The draft workflow | `.github/workflows/draft-release-notes.yml`, `scripts/draft-release-notes.mjs`, `lib/draft-*.js`, `prompts/` | Called by a product repository when a release reaches production; opens a draft pull request here (optional) |
 | Build and deploy | `.github/workflows/pull-request.yml`, `deploy.yml` | Validate and build on pull requests; publish to GitHub Pages on merge to `main` |
 
 ## The flow
@@ -47,6 +48,16 @@ A feed is one file per product: a `product` name and a list of `releases`. A rel
 - The date is the day the release was published (UTC), which can differ by a day from the local date near midnight.
 - Editing JSON in the browser is fiddly. If it turns out to be too much, one Markdown file per entry would be easier to edit.
 
-## Later: opening the pull request automatically
+## The automatic draft (optional, per product)
 
-A product's release workflow could open a draft pull request here when a release reaches production, with the generic entry added and the customer-visible entries drafted with AI from the release's pull requests. A person would still read and approve it. It needs a way for the product repository to write here: a fine-grained personal access token limited to this repository, or better, a GitHub App owned by the organisation. This was built and tested, then left out of the first version to keep it simple. Other ideas for later: more products (decide first which ones belong on a customer-facing page), per-product categories, prerendered HTML and a custom domain.
+Writing the release by hand always works, and the page does not depend on the automation. A product can also open a draft pull request here when a release reaches production:
+
+1. The product's deployment workflow, after the production deploy, calls the shared workflow with the version tag, the product name and the name of its feed.
+2. On a runner, the script reads the release's pull requests from the product repository: title, description and changed file names, never code. Pull requests by bots, or that only touch tests, documentation, mocks, tooling and package files, count as internal. If there are any, the release gets `"technical": true`.
+3. The other changes go to the GitHub Copilot CLI with `prompts/ai-system-prompt.md`, with the allowed categories and tags and what each is for. It answers with customer-facing entries. The answer is validated against the schema and retried once. If it is still rejected, or Copilot is unavailable, the job fails and no pull request is opened, so there is never an empty draft. The draft must also pass the same rules as `npm run check:public` (no keys, e-mail addresses, internal addresses or local paths, no mention of other repositories). This happens before anything is pushed, because a branch or pull request in a public repository is visible the moment it exists, and the text of the pull request is checked too.
+4. A GitHub App owned by the organisation, installed on this repository only, gives a short-lived token. The script pushes the branch `<slug>/<version>` and opens a draft pull request that adds the release to `data/<slug>.json`, with a code owner as reviewer. A re-run keeps what is on an existing branch, so edits by people are not overwritten.
+5. People review and edit the wording, mark the pull request ready, and a code owner approves. Merging to `main` builds and publishes the site.
+
+A `dry-run` option shows the draft in the job summary and writes nothing, so the whole chain can be tried against an old release without a release to production. How to connect a product is in [CONTRIBUTING.md](../CONTRIBUTING.md), and the app, Copilot and pinning are in [operations.md](operations.md).
+
+Other ideas for later: more products (decide first which ones belong on a customer-facing page), per-product categories, prerendered HTML and a custom domain.
