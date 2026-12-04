@@ -11,6 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The repository is public: nothing sensitive may be published. Checks the added lines, the file names and the
+      # commits of this pull request. See "Before you commit and push" in CONTRIBUTING.md.
+      - name: Check for sensitive content
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/check-public.mjs --base "origin/$BASE_REF"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

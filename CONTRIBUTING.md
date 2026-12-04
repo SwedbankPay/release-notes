@@ -108,6 +108,21 @@ Other fields are not allowed. Ids are generated from the product, the version an
 
 Ordinary customer text passes. A few normal terms can match, such as a product code like `ISO-20022`, which looks like a Jira key. Reword them if the check complains.
 
+## Before you commit and push
+
+This repository and its history are public, and what is pushed cannot be taken back. Before every commit and push, check what is about to be published:
+
+```bash
+npm run check:public
+```
+
+It looks at the lines you added, the file names and the commits that are not on `main` yet, and fails on anything that looks like a key or token, a private e-mail address, an internal address or a local path. Then read your diff yourself: the check is a safety net, not a guarantee. The pull request check runs the same script, and a failure there blocks the merge.
+
+- **Use a GitHub noreply address** as your Git e-mail (GitHub → Settings → Emails → "Keep my email addresses private", then `git config user.email "<id>+<user>@users.noreply.github.com"`). Commit author and committer addresses are public, and a private one in the history stays there.
+- To run the check automatically before every push, once per clone: `git config core.hooksPath .githooks`.
+- For a reviewed false positive, add `check-public: ignore` on the line. Do not add it to make a real finding go away.
+- Never commit `.env` files, keys, certificates, saved login state or exports of real data. If a secret was ever pushed, treat it as leaked: revoke it first, then clean up.
+
 ## Writing an entry
 
 - One entry per customer-visible change, in English, written for the customer. Start from what the customer can now do, not what was built.
@@ -121,6 +136,47 @@ Ordinary customer text passes. A few normal terms can match, such as a product c
 ## New products, categories and tags
 
 `product`, `category` and `tags` are fixed lists in `schema/release-notes.schema.json`. Add a value in the same pull request that first uses it. A new product also needs a feed file `data/<slug>.json` with its product name and its releases, where the slug is a short name such as `mp`, and its first releases written by hand.
+
+## Connect another repository (automatic draft)
+
+A product repository can open a draft pull request here when a release reaches production. Writing by hand, as described above, always works too, and the page does not depend on the automation.
+
+The draft adds the release to the product's feed, with `"technical": true` for internal changes and, drafted by the GitHub Copilot CLI, entries for the customer-visible ones. A person always reviews and edits it, and a code owner approves, so nothing is published without a person.
+
+To connect a product repository:
+
+1. Add the product to the schema and create its feed `data/<slug>.json`, as described under "New products, categories and tags".
+2. In the product repository, add the variable `RELEASE_NOTES_APP_CLIENT_ID` and the secret `RELEASE_NOTES_APP_PRIVATE_KEY` for the organisation's GitHub App, which must be installed on this repository. See [docs/operations.md](docs/operations.md).
+3. Add a job to the product's deployment workflow that runs after production, calls the shared workflow and passes the key by name:
+
+   ```yaml
+   release_notes:
+     needs: [prod]
+     if: ${{ github.event_name == 'release' && needs.prod.result == 'success' }}
+     permissions:
+       contents: read
+       pull-requests: read
+       copilot-requests: write
+     uses: SwedbankPay/release-notes/.github/workflows/draft-release-notes.yml@<full commit sha>
+     with:
+       tag: ${{ github.event.release.tag_name }}
+       product: Merchant Portal
+       product-slug: mp
+       app-client-id: ${{ vars.RELEASE_NOTES_APP_CLIENT_ID }}
+       internal-paths: |
+         ^internal/
+     secrets:
+       RELEASE_NOTES_APP_PRIVATE_KEY: ${{ secrets.RELEASE_NOTES_APP_PRIVATE_KEY }}
+   ```
+
+   - **Pin the call to a full commit SHA** of this repository and bump it deliberately, never `@main`: the workflow runs with the caller's secrets and permissions. The script is checked out at the same commit as the workflow.
+   - **Pass the secret by name**, never `secrets: inherit`.
+   - `tag` must be the plain version, such as `3.1.10`, and the release body must list its pull requests (GitHub's generated release notes do).
+   - `internal-paths` is optional: regular expressions, one per line, for paths that never change what customers see. Pull requests by bots, or that only touch such paths, count as internal.
+   - Set `ai: false` to skip the AI draft. The release is then added with only `"technical": true`.
+4. To try it without a release, add a `workflow_dispatch` workflow in the product repository that calls the same shared workflow with a version that has already been released, and `dry-run: true`. Nothing is pushed: the draft is shown in the job summary, and the run proves that the app token and Copilot work.
+
+If the AI draft fails (Copilot unavailable, or an answer the schema rejects twice), the job fails and no pull request is opened. Write the release by hand. The job runs after production, so it never affects a deployment.
 
 ## Preview locally
 

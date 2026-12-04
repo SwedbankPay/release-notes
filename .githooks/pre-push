@@ -1,0 +1,4 @@
+#!/bin/sh
+# Enable once per clone with: git config core.hooksPath .githooks
+# Stops a push that would publish something sensitive. See "Before you commit and push" in CONTRIBUTING.md.
+exec npm run --silent check:public

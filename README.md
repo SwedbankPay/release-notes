@@ -6,9 +6,10 @@ Everything in this repository is public. The feeds hold customer-facing text onl
 
 ## Documentation
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to add and edit entries after a release, and the rules for the text.
+- [AGENTS.md](AGENTS.md): the rules for AI assistants and everyone else before committing and pushing to this public repository.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to add and edit entries after a release, the rules for the text, and how a product repository connects.
 - [docs/how-it-works.md](docs/how-it-works.md): the pieces, the flow, the data model, the decisions and the known limits.
-- [docs/operations.md](docs/operations.md): repository settings, publishing, troubleshooting and local development.
+- [docs/operations.md](docs/operations.md): repository settings, publishing, the GitHub App, Copilot, pinning, troubleshooting and local development.
 
 ## The feeds
 
