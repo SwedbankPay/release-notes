@@ -55,7 +55,7 @@ The repository is public, so `npm run check:public` (`scripts/check-public.mjs`,
 
 - **The draft job fails with "client id or RELEASE_NOTES_APP_PRIVATE_KEY is missing".** The variable or the secret is not set in the product repository.
 - **The draft job fails when creating the token.** The app is not installed on this repository, the client id and key do not belong together, or the key was pasted incompletely.
-- **The draft job fails with "No AI draft".** Copilot is not enabled for the organisation, the job lacks `copilot-requests: write`, or the answer was rejected twice by the schema (the log says why). No pull request is opened. Write the release by hand.
+- **The draft job fails with "No AI draft".** Copilot is not enabled for the organisation, the job lacks `copilot-requests: write`, or the answer was rejected twice by the schema or the sensitive-content check (the log says why). No pull request is opened. Write the release by hand.
 - **The draft job fails with a 403 or 404 when pushing or opening the pull request.** The app lacks Contents or Pull requests write access on this repository.
 - **A re-run did nothing.** If the version is already in the feed, or the branch `<slug>/<version>` exists, nothing is drafted again.
 

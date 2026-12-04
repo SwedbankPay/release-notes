@@ -12,6 +12,7 @@ import {
   pullRequestBody,
   pullRequestNumbers
 } from "../lib/draft-release-notes.js";
+import { checkText } from "../lib/check-public.js";
 import { validateFeeds } from "../lib/validate-feed.js";
 
 // Opens a draft pull request in this repository when a product release reaches production. Run by
@@ -34,6 +35,11 @@ const dir = env.RELEASE_NOTES_DIR;
 const aiEnabled = env.AI_ENABLED === "true";
 const dryRun = env.DRY_RUN === "true";
 const execFileAsync = promisify(execFile);
+
+// Everything that is about to be published must pass the same check as `npm run check:public`, before anything is
+// pushed: a branch and a pull request in a public repository are visible the moment they exist. Warnings count too.
+const publicProblems = text =>
+  checkText(text, "draft").map(({ rule, sample }) => (sample ? `${rule} (${sample})` : rule));
 
 async function askModel(messages) {
   // The CLI auto-approves reads in its working directory, so it runs in an empty one, with a minimal environment: only
@@ -147,8 +153,9 @@ async function draftWithAi() {
     });
     try {
       const entries = assembleEntries(parseEntries(await askModel(messages)));
-      const candidate = addRelease(before, { version: tag, date, technical: true, entries });
-      problems = validateFeeds([{ name: `${slug}.json`, feed: JSON.parse(candidate) }]);
+      const candidate = { version: tag, date, technical: true, entries };
+      problems = validateFeeds([{ name: `${slug}.json`, feed: JSON.parse(addRelease(before, candidate)) }]);
+      if (problems.length === 0) problems = publicProblems(formatRelease(candidate));
       if (problems.length === 0) return entries;
     } catch (error) {
       problems = [error.message];
@@ -176,6 +183,16 @@ const after = addRelease(before, release);
 const problems = validateFeeds([{ name: `${slug}.json`, feed: JSON.parse(after) }]);
 if (problems.length > 0) {
   console.error(`::error::The draft is not valid: ${problems.join(" | ")}`);
+  process.exit(1);
+}
+
+const title = `${product} ${tag} release notes`;
+const body = pullRequestBody({ product, version: tag, date, technical: release.technical, aiAdded: entries.length });
+const leaks = publicProblems([formatRelease(release), title, body, branch].join("\n"));
+if (leaks.length > 0) {
+  console.error(
+    `::error::The draft contains something that must not be published, so nothing was pushed: ${leaks.join(" | ")}`
+  );
   process.exit(1);
 }
 
@@ -225,9 +242,9 @@ const url = gh(
     "--head",
     branch,
     "--title",
-    `${product} ${tag} release notes`,
+    title,
     "--body",
-    pullRequestBody({ product, version: tag, date, technical: release.technical, aiAdded: entries.length })
+    body
   ],
   env.RELEASE_NOTES_TOKEN
 );

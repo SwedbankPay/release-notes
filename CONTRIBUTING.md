@@ -176,7 +176,7 @@ To connect a product repository:
    - Set `ai: false` to skip the AI draft. The release is then added with only `"technical": true`.
 4. To try it without a release, add a `workflow_dispatch` workflow in the product repository that calls the same shared workflow with a version that has already been released, and `dry-run: true`. Nothing is pushed: the draft is shown in the job summary, and the run proves that the app token and Copilot work.
 
-If the AI draft fails (Copilot unavailable, or an answer the schema rejects twice), the job fails and no pull request is opened. Write the release by hand. The job runs after production, so it never affects a deployment.
+If the AI draft fails (Copilot unavailable, or an answer that the schema or the sensitive-content check rejects twice), the job fails and no pull request is opened. Write the release by hand. The job runs after production, so it never affects a deployment.
 
 ## Preview locally
 
