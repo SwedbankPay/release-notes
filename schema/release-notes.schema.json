@@ -42,9 +42,17 @@
           "pattern": "^\\d+\\.\\d+\\.\\d+$"
         },
         "date": {
-          "description": "The day the release reached production, YYYY-MM-DD.",
+          "description": "The day the release reached its environment, YYYY-MM-DD. Update it when a stage release goes to production.",
           "type": "string",
           "format": "date"
+        },
+        "environment": {
+          "description": "Where the release is running. Leave it out once it is in production.",
+          "enum": ["production", "stage"],
+          "enumDescriptions": [
+            "In production and available to customers. The default when the field is left out.",
+            "Only in stage, being tested. Change it to production, or remove the line, and update the date when it goes live."
+          ]
         },
         "technical": {
           "description": "true adds the generic \"Technical improvements\" entry, for everything in the release that customers do not see.",
@@ -91,13 +99,14 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "enum": ["NEW", "IMPROVEMENT", "FIX", "ACTION REQUIRED", "DEPRECATION"],
+            "enum": ["NEW", "IMPROVEMENT", "FIX", "ACTION REQUIRED", "DEPRECATION", "EXPERIMENTAL"],
             "enumDescriptions": [
               "A new capability.",
               "A change to something that already existed.",
               "A corrected error.",
               "The customer has to do something.",
-              "Something is being removed."
+              "Something is being removed.",
+              "An early version that may change, and may not be available to all customers yet."
             ]
           }
         },

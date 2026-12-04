@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { findJsonError } from "../lib/json-error.js";
 import { readFeeds } from "../lib/read-feeds.js";
 import { validateFeed, validateFeeds } from "../lib/validate-feed.js";
 
 const schema = JSON.parse(readFileSync(new URL("../schema/release-notes.schema.json", import.meta.url), "utf8"));
 const entryProperties = schema.definitions.entry.properties;
 
-test("every category and tag has a description for the editor, and CONTRIBUTING.md lists it", () => {
+test("every category, tag and environment has a description for the editor, and CONTRIBUTING.md lists it", () => {
   const contributing = readFileSync(new URL("../CONTRIBUTING.md", import.meta.url), "utf8");
-  for (const field of [entryProperties.category, entryProperties.tags.items]) {
+  const environment = schema.definitions.release.properties.environment;
+  for (const field of [entryProperties.category, entryProperties.tags.items, environment]) {
     assert.equal(field.enumDescriptions.length, field.enum.length);
     for (const value of field.enum)
       assert.ok(contributing.includes(`\`${value}\``), `${value} is not in CONTRIBUTING.md`);
@@ -80,6 +84,8 @@ test("rejects bad releases", () => {
     releases: [{ version: "3.2.0", date: "2026-12-01", technical: true, ...overrides }]
   });
   assert.deepEqual(validateFeed(release({})), []);
+  assert.deepEqual(validateFeed(release({ environment: "stage" })), []);
+  assert.match(validateFeed(release({ environment: "test" }))[0], /environment: must be equal to one of the allowed/);
   assert.match(validateFeed(release({ technical: false }))[0], /add at least one entry, or set "technical": true/);
   assert.match(validateFeed(release({ version: "v3" }))[0], /version: must match pattern/);
   assert.match(validateFeed(release({ date: "01-12-2026" }))[0], /date: must match format "date"/);
@@ -110,4 +116,41 @@ test("rejects a feed that is not an object, and two files for one product", () =
   assert.deepEqual(validateFeeds([a, { name: "mp2.json", feed: feedOf(entry()) }]), [
     'mp2.json: "Merchant Portal" already has a feed in mp.json'
   ]);
+});
+
+test("finds where a JSON syntax error is, and says how to fix it", () => {
+  const cases = [
+    ['{\n  "a": 1\n  "b": 2\n}', 2, 9, /comma is missing after this property/],
+    ['[\n  { "a": 1 }\n  { "a": 2 }\n]', 2, 13, /comma is missing after this item/],
+    ['{\n  "a": [\n    1,\n  ]\n}', 3, 6, /remove the comma after the last item/],
+    ['{\n  "a": 1,\n}', 2, 9, /remove the comma after the last property/],
+    ['{\n  "a": [\n    {"b": 1}\n}', 4, 1, /list that starts on line 2 is not closed with \]/],
+    ['{\n  "a": [\n    {"b": 1}\n  ]\n', 5, 1, /object that starts on line 1 is not closed with \}/],
+    ['{\n  "a": "hei\n}', 2, 8, /missing its closing quotation mark/],
+    ['{\n  "a": \u201cx\u201d\n}', 2, 8, /straight double quotes/],
+    ['{\n  "a": 1\n}}', 3, 2, /one \} or \] too many/]
+  ];
+  for (const [text, line, column, reason] of cases) {
+    assert.throws(() => JSON.parse(text));
+    const problem = findJsonError(text);
+    assert.deepEqual([problem.line, problem.column], [line, column], text);
+    assert.match(problem.reason, reason);
+  }
+  assert.equal(findJsonError('{"a": [1, -2.5e3, "x\\n\\u00e6", true, false, null, {}]}'), null);
+});
+
+test("reading a feed with broken JSON names the file, the line and the reason", () => {
+  const folder = mkdtempSync(join(tmpdir(), "feeds-"));
+  try {
+    writeFileSync(join(folder, "mp.json"), '{\n  "product": "Merchant Portal",\n  "releases": [],\n}\n');
+    assert.throws(() => readFeeds(folder), {
+      name: "FeedSyntaxError",
+      file: "data/mp.json",
+      line: 3,
+      column: 17,
+      message: /^data\/mp\.json is not valid JSON, line 3, column 17: remove the comma after the last property\.\n/
+    });
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 });

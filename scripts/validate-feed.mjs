@@ -1,4 +1,4 @@
-import { readFeeds } from "../lib/read-feeds.js";
+import { FeedSyntaxError, readFeeds } from "../lib/read-feeds.js";
 import { flattenFeed } from "../lib/feed.js";
 import { validateFeeds } from "../lib/validate-feed.js";
 
@@ -7,6 +7,13 @@ try {
   files = readFeeds();
 } catch (error) {
   console.error(error.message);
+  // Shows the error on the line in the pull request's "Files changed".
+  if (process.env.GITHUB_ACTIONS === "true" && error instanceof FeedSyntaxError) {
+    const escape = text => text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+    console.log(
+      `::error file=${error.file},line=${error.line},col=${error.column},title=Invalid JSON::${escape(error.reason)}`
+    );
+  }
   process.exit(1);
 }
 

@@ -20,7 +20,7 @@ const feed = {
         { category: "Reports", tags: ["FIX"], title: "Fixed batch totals", summary: "Batch totals are now correct." }
       ]
     },
-    { version: "3.1.9", date: "2026-11-24", technical: true }
+    { version: "3.1.9", date: "2026-11-24", environment: "stage", technical: true }
   ]
 };
 
@@ -36,9 +36,10 @@ test("flattens releases into entries with generated ids, and adds the technical 
     ]
   );
   assert.deepEqual(
-    [entries[0].product, entries[0].version, entries[0].date],
-    ["Merchant Portal", "3.2.0", "2026-12-02"]
+    [entries[0].product, entries[0].version, entries[0].date, entries[0].environment],
+    ["Merchant Portal", "3.2.0", "2026-12-02", "production"]
   );
+  assert.equal(entries[3].environment, "stage");
   assert.equal(entries[2].summary, technicalEntry("Merchant Portal").summary);
   assert.match(entries[2].summary, /keep Merchant Portal stable and secure/);
 });

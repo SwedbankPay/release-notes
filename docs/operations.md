@@ -23,6 +23,7 @@ Merging to `main` runs `deploy.yml`: it tests, builds with `nuxt generate` and d
 
 ## Troubleshooting
 
+- **The check fails with "is not valid JSON".** The message gives the line, the column and what to fix, such as a missing comma, a comma after the last item, a missing `]` or `}`, or curly quotes. On a pull request the same error is shown next to the line under **Files changed**.
 - **The check fails with "must not be published".** The text contains a Jira key, link, host name, pull request number, username, e-mail address or a long token-like string. Reword it. A few ordinary terms can match, such as a product code like `ISO-20022`; rephrase them.
 - **The check fails on a release.** The message says which one. A version can only appear once, a release needs at least one entry or `"technical": true`, and titles must be different within a release.
 - **The check fails on a category or tag.** They are fixed lists in `schema/release-notes.schema.json`. Add the value in the same pull request if it is new.
